@@ -1,0 +1,9 @@
+| inputlookup windows-authentication-logs.csv
+| search event_id=4625
+| stats count as failed_attempts
+        min(timestamp) as first_attempt
+        max(timestamp) as last_attempt
+        by username source_ip hostname
+| where failed_attempts >= 4
+| eval alert="Possible Brute Force Activity"
+| table username source_ip hostname failed_attempts first_attempt last_attempt alert
