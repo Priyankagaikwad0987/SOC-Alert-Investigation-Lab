@@ -1,15 +1,17 @@
-// Detect repeated failed Windows logins
-// Followed by a successful login
-SecurityEvent
-| where EventID in (4624, 4625)
+let FailedLogins =
+    externaldata(timestamp:datetime, hostname:string, username:string,
+                 source_ip:string, event_id:int, event_type:string, status:string)
+    [@"https://REPLACE-WITH-RAW-CSV-URL"]
+    with (format="csv", ignoreFirstRecord=true);
+FailedLogins
 | summarize
-    FailedAttempts = countif(EventID == 4625),
-    SuccessfulLogins = countif(EventID == 4624),
-    FirstAttempt = min(TimeGenerated),
-    LastAttempt = max(TimeGenerated)
-    by Computer, Account, IpAddress
-| where FailedAttempts >= 4 and SuccessfulLogins >= 1
-| project Computer, Account, IpAddress,
-          FailedAttempts, SuccessfulLogins,
-          FirstAttempt, LastAttempt
-| order by FailedAttempts desc
+    FailedAttempts = countif(event_id == 4625),
+    SuccessfulLogins = countif(event_id == 4624),
+    LastFailed = maxif(timestamp, event_id == 4625),
+    FirstSuccess = minif(timestamp, event_id == 4624)
+    by username, source_ip, hostname
+| where FailedAttempts >= 4
+| where SuccessfulLogins >= 1 and FirstSuccess > LastFailed
+| project username, source_ip, hostname, FailedAttempts,
+          SuccessfulLogins, LastFailed, FirstSuccess,
+          Alert = "Possible Brute Force Activity"
