@@ -1,19 +1,16 @@
-# Investigation Evidence
+## Evidence Validation Status
 
-## Evidence Overview
-This folder contains supporting evidence collected during the simulated SOC investigation.
+| Evidence ID | Validation Status |
+|---|---|
+| EV-01 | Sample log records reviewed |
+| EV-02 | SPL query documented; execution pending |
+| EV-03 | KQL query documented; execution pending |
+| EV-04 | Investigation report documented |
 
-## Evidence Details
+## Investigation Summary
 
-| Evidence ID | Description | Source |
-|---|---|---|
-| EV-01 | Sample Windows authentication logs | Sample-Logs/windows-authentication-logs.csv |
-| EV-02 | Splunk brute-force detection query | Detection-Rules/brute-force-detection.spl |
-| EV-03 | Microsoft Sentinel KQL query | Detection-Rules/brute-force-detection.kql |
-| EV-04 | SOC incident investigation report | Investigation/incident-report.md |
+The simulated dataset contains four failed authentication attempts followed by one successful login for the same user and source IP.
 
-## Investigation Finding
-Four failed login attempts followed by one successful login were observed for the simulated user account.
+**Finding:** Potential Brute-Force Activity – Requires Further Investigation.
 
-## Important Note
-All evidence is simulated and created for educational and portfolio purposes.
+**Important:** All evidence is simulated and intended for educational and portfolio purposes only.
