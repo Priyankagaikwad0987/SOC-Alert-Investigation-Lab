@@ -1,0 +1,15 @@
+// Detect repeated failed Windows logins
+// Followed by a successful login
+SecurityEvent
+| where EventID in (4624, 4625)
+| summarize
+    FailedAttempts = countif(EventID == 4625),
+    SuccessfulLogins = countif(EventID == 4624),
+    FirstAttempt = min(TimeGenerated),
+    LastAttempt = max(TimeGenerated)
+    by Computer, Account, IpAddress
+| where FailedAttempts >= 4 and SuccessfulLogins >= 1
+| project Computer, Account, IpAddress,
+          FailedAttempts, SuccessfulLogins,
+          FirstAttempt, LastAttempt
+| order by FailedAttempts desc
